@@ -1,0 +1,38 @@
+#Creating a  base image
+FROM python:3.9-slim AS buildmachine
+
+#Creating a workdirectory
+WORKDIR /app
+
+#Copy the src file sto container
+COPY . .
+
+#Executing the commands
+RUN pip install -r requirements.txt --target =/app/deps
+
+
+#Stage 2
+
+#Creating a base image(OS)
+FROM gcr.io/distroless/python3-debian12
+
+#Working dir
+WORDIR /app
+
+#Copying the dependancies & src code from buildmachine
+COPY --from=buildmachine /app/deps /app/deps
+COPY --from=buildmachine /app .
+ENVPATH="/app/deps"
+
+EXPOSE 80
+
+#Command to keep container alive
+CMD ["python","run.py"]
+
+
+
+
+
+
+
+
